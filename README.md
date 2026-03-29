@@ -296,7 +296,7 @@ Get the initial admin password:
 
 ```bash
 ssh -i my-keypair.pem ec2-user@<elastic-ip> \
-  'sudo cat /opt/sonatype-work/nexus3/admin.password'
+  'sudo cat /opt/nexus/sonatype-work/nexus3/admin.password'
 ```
 
 Log in at `http://<elastic-ip>:8081` with username `admin` and the password above, then follow the setup wizard to set a new password.

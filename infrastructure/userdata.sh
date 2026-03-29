@@ -3,7 +3,7 @@ set -euo pipefail
 
 NEXUS_VERSION="${nexus_version}"
 NEXUS_HOME="/opt/nexus"
-NEXUS_DATA="/opt/sonatype-work"
+NEXUS_DATA="/opt/nexus/sonatype-work"
 NEXUS_USER="nexus"
 DOWNLOAD_URL="https://download.sonatype.com/nexus/3/nexus-$${NEXUS_VERSION}-unix.tar.gz"
 
@@ -20,11 +20,9 @@ wget -q "$DOWNLOAD_URL" -O nexus.tar.gz
 tar -xzf nexus.tar.gz -C /opt
 EXTRACTED_DIR=$(ls /opt | grep "nexus-" | head -1)
 mv "/opt/$${EXTRACTED_DIR}" "$NEXUS_HOME/nexus"
-mv /opt/sonatype-work "$NEXUS_DATA" 2>/dev/null || true
 
 # ── Set ownership ─────────────────────────────────────────────────────────────
 chown -R "$NEXUS_USER":"$NEXUS_USER" "$NEXUS_HOME"
-chown -R "$NEXUS_USER":"$NEXUS_USER" "$NEXUS_DATA" 2>/dev/null || true
 
 # ── Configure nexus to run as nexus user ──────────────────────────────────────
 echo "run_as_user=\"$NEXUS_USER\"" > "$NEXUS_HOME/nexus/bin/nexus.rc"
@@ -56,3 +54,19 @@ EOF
 systemctl daemon-reload
 systemctl enable nexus
 systemctl start nexus
+
+# ── Set initial admin password ────────────────────────────────────────────────
+# Wait for Nexus to create the nexus3 data directory on first boot,
+# then write the initial admin password before the setup wizard runs.
+echo "Waiting for Nexus data directory..."
+for i in $(seq 1 30); do
+  if [ -d "$NEXUS_DATA/nexus3" ]; then
+    break
+  fi
+  sleep 10
+done
+
+mkdir -p "$NEXUS_DATA/nexus3"
+echo -n "nexusadmin" > "$NEXUS_DATA/nexus3/admin.password"
+chown "$NEXUS_USER":"$NEXUS_USER" "$NEXUS_DATA/nexus3/admin.password"
+echo "Initial admin password set."
