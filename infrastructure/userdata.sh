@@ -7,9 +7,9 @@ NEXUS_DATA="/opt/nexus/sonatype-work"
 NEXUS_USER="nexus"
 DOWNLOAD_URL="https://download.sonatype.com/nexus/3/nexus-$${NEXUS_VERSION}-unix.tar.gz"
 
-# ── System updates & Java 8 ───────────────────────────────────────────────────
-yum update -y
-yum install -y java-1.8.0-openjdk-devel wget
+# ── System updates & Java 17 ──────────────────────────────────────────────────
+dnf update -y
+dnf install -y java-17-amazon-corretto-headless wget
 
 # ── Create nexus user ─────────────────────────────────────────────────────────
 useradd -r -m -d "$NEXUS_HOME" -s /bin/bash "$NEXUS_USER"
